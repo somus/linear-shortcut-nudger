@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@plugin "tailwind-scrollbar" {
+  /*biome-ignore-start  lint/correctness/noUnknownProperty: Intentional */
+  nocompatible: true;
+  preferredStrategy: "pseudoelements";
+  /*biome-ignore-end  lint/correctness/noUnknownProperty: Intentional */
+}
+
+@theme {
+  --color-background: oklch(0.164 0.0065 271);
+  --color-surface: oklch(0.2134 0 129.63);
+  --color-surface-elevated: oklch(0.2238 0.0077 285.76);
+  --color-surface-hover: oklch(0.2493 0.0114 278.04);
+  --color-border: oklch(1 0 129.63 / 8%);
+  --color-border-hover: oklch(1 0 129.63 / 12%);
+  --color-border-subtle: oklch(1 0 129.63 / 6%);
+  --color-text-primary: oklch(0.9425 0.0111 243.66);
+  --color-text-secondary: oklch(0.6625 0.0181 250.92);
+  --color-text-tertiary: oklch(0.5629 0.0196 256.33);
+  --color-text-quaternary: oklch(0.4849 0.0196 251.02);
+  --color-accent: oklch(0.5674 0.1585 275.21);
+  --color-accent-hover: oklch(0.6164 0.1551 277.91);
+  --color-accent-muted: oklch(0.5674 0.1585 275.21 / 10%);
+  --color-accent-border: oklch(0.5674 0.1585 275.21 / 20%);
+  --color-accent-text: oklch(0.7425 0.135 279.78);
+  --color-success: oklch(0.6951 0.1809 145.62);
+  --color-success-muted: oklch(0.6951 0.1809 145.62 / 10%);
+  --color-success-border: oklch(0.6951 0.1809 145.62 / 20%);
+  --color-scrollbar: lch(38.69% 1.35 272 / 1);
+
+  /* Font Families */
+  --font-family-sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-mono: ui-monospace, "SF Mono", "Courier New", monospace;
+
+  /* Font Sizes */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --text-xl: 16px;
+  --text-2xl: 18px;
+  --text-3xl: 20px;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 0.75rem;
+  --spacing-lg: 1rem;
+  --spacing-xl: 1.25rem;
+  --spacing-2xl: 1.5rem;
+  --spacing-3xl: 2rem;
+  --spacing-4xl: 2.5rem;
+
+  /* Box Shadow */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tab-active {
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--color-accent);
+}
+
+.tab-inactive {
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+}
+
+.tab-inactive:hover {
+  color: var(--color-text-primary);
+}
+
+.toggle {
+  @apply relative inline-block w-8 h-[18px] shrink-0;
+}
+
+.toggle input {
+  @apply opacity-0 w-0 h-0;
+}
+
+.toggle-slider {
+  @apply absolute cursor-pointer inset-0 bg-surface-hover border border-border rounded-full transition-all duration-200;
+}
+
+.toggle-slider::before {
+  @apply content-[''] absolute h-3 w-3 left-0.5 bottom-0.5 bg-text-tertiary rounded-full transition-all duration-200;
+}
+
+.toggle input:checked + .toggle-slider {
+  @apply bg-accent border-accent;
+}
+
+.toggle input:checked + .toggle-slider::before {
+  @apply translate-x-3.5 bg-white;
+}
+
+.range-slider {
+  @apply flex-1 h-1 bg-surface-hover rounded-sm outline-none appearance-none cursor-pointer;
+}
+
+.range-slider::-webkit-slider-thumb {
+  @apply appearance-none w-4 h-4 bg-accent rounded-full cursor-pointer transition-all duration-200 hover:bg-accent-hover hover:scale-110;
+}
+
+.range-slider::-moz-range-thumb {
+  @apply w-4 h-4 bg-accent rounded-full cursor-pointer border-none transition-all duration-200 hover:bg-accent-hover hover:scale-110;
+}
