@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-and-release:
+    name: Build & Create GitHub Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: get_version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.2
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+
+      - run: bun run build:firefox
+
+      - run: bun run zip
+
+      - run: bun run zip:firefox
+
+      - id: changelog
+        run: |
+          VERSION=${{ steps.get_version.outputs.version }}
+          sed -n "/## \[${VERSION}\]/,/## \[/p" CHANGELOG.md | sed '$ d' > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "See CHANGELOG.md" > release-notes.md
+          fi
+
+      - uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref }}
+          name: Release v${{ steps.get_version.outputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ contains(github.ref, 'beta') || contains(github.ref, 'alpha') }}
+          files: |
+            .output/linear-shortcut-nudger-${{ steps.get_version.outputs.version }}-chrome.zip
+            .output/linear-shortcut-nudger-${{ steps.get_version.outputs.version }}-firefox.zip
+            .output/linear-shortcut-nudger-${{ steps.get_version.outputs.version }}-sources.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-chrome:
+    name: Publish to Chrome Web Store
+    runs-on: ubuntu-latest
+    needs: build-and-release
+    if: ${{ !contains(github.ref, 'beta') && !contains(github.ref, 'alpha') }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - run: pnpm add -g wxt
+
+      - run: |
+          gh release download v${{ needs.build-and-release.outputs.version }} \
+            -p "linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-chrome.zip" \
+            -D .output
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: wxt submit --chrome-zip=.output/linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-chrome.zip
+        env:
+          CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+
+  publish-firefox:
+    name: Publish to Firefox Add-ons
+    runs-on: ubuntu-latest
+    needs: build-and-release
+    if: ${{ !contains(github.ref, 'beta') && !contains(github.ref, 'alpha') }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - run: pnpm add -g wxt
+
+      - run: |
+          gh release download v${{ needs.build-and-release.outputs.version }} \
+            -p "linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-firefox.zip" \
+            -p "linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-sources.zip" \
+            -D .output
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: |
+          wxt submit \
+            --firefox-zip=.output/linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-firefox.zip \
+            --firefox-sources-zip=.output/linear-shortcut-nudger-${{ needs.build-and-release.outputs.version }}-sources.zip
+        env:
+          FIREFOX_API_KEY: ${{ secrets.FIREFOX_API_KEY }}
+          FIREFOX_API_SECRET: ${{ secrets.FIREFOX_API_SECRET }}
+          FIREFOX_EXTENSION_ID: ${{ secrets.FIREFOX_EXTENSION_ID }}

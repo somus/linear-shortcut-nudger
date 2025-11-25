@@ -1,0 +1,44 @@
+{
+  "$schema": "https://unpkg.com/release-it@17/schema/release-it.json",
+  "git": {
+    "commitMessage": "chore(release): Release v${version}",
+    "tagName": "v${version}",
+    "requireBranch": "master",
+    "requireCleanWorkingDir": true,
+    "push": true
+  },
+  "github": {
+    "release": true,
+    "releaseName": "v${version}",
+    "assets": [
+      ".output/linear-shortcut-nudger-${version}-chrome.zip",
+      ".output/linear-shortcut-nudger-${version}-firefox.zip",
+      ".output/linear-shortcut-nudger-${version}-sources.zip"
+    ]
+  },
+  "npm": {
+    "publish": false
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "preset": {
+        "name": "conventionalcommits",
+        "types": [
+          { "type": "feat", "section": "Features" },
+          { "type": "fix", "section": "Bug Fixes" },
+          { "type": "perf", "section": "Performance Improvements" },
+          { "type": "docs", "section": "Documentation" },
+          { "type": "refactor", "section": "Code Refactoring" },
+          { "type": "build", "section": "Build System" }
+        ]
+      },
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog\n\nAll notable changes to the Linear Shortcut Nudger extension will be documented in this file.\n\n"
+    }
+  },
+  "hooks": {
+    "before:init": ["bun run compile", "bun run check"],
+    "after:bump": ["node scripts/sync-version.js ${version}"],
+    "after:release": "echo 🎉 Release ${version} complete!"
+  }
+}

@@ -15,6 +15,7 @@ stats-*.json
 
 # Environment files
 .env
+.env.submit
 
 # macOS
 .DS_Store

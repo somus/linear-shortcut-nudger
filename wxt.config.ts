@@ -47,4 +47,17 @@ export default defineConfig({
     baseIconPath: "assets/icon.svg",
     developmentIndicator: "overlay",
   },
+  submit: {
+    chrome: {
+      extensionId: process.env.CHROME_EXTENSION_ID,
+      clientId: process.env.CHROME_CLIENT_ID,
+      clientSecret: process.env.CHROME_CLIENT_SECRET,
+      refreshToken: process.env.CHROME_REFRESH_TOKEN,
+    },
+    firefox: {
+      extensionId: process.env.FIREFOX_EXTENSION_ID,
+      apiKey: process.env.FIREFOX_API_KEY,
+      apiSecret: process.env.FIREFOX_API_SECRET,
+    },
+  },
 });
