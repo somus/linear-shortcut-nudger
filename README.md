@@ -1,5 +1,7 @@
 # Linear Shortcut Nudger
 
+[![Chrome Web Store](https://img.shields.io/badge/Chrome-Install-blue?style=for-the-badge&logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/linear-shortcut-nudger/gejkcdnibhkekphahldbhiebjfddohhm) [![Firefox Add-ons](https://img.shields.io/badge/Firefox-Install-orange?style=for-the-badge&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-GB/firefox/addon/linear-shortcut-nudger)
+
 **Master Linear's keyboard shortcuts through intelligent, contextual nudges.**
 
 Stop interrupting your workflow to memorize shortcuts. This browser extension learns alongside you, showing helpful hints only when you need them—right when you're about to click a button that has a keyboard alternative.
